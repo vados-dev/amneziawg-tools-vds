@@ -1,6 +1,6 @@
-amneziawg-tools-vds
-Version:        3.1.20260812
-Release:        3%{?dist}
+Name:           amneziawg-tools-vds
+Version:        1.0.0
+Release:        1%{?dist}
 Summary:        AmneziaWG userspace tools (awg31, awg31-quick)
 License:        GPLv2
 URL:            https://github.com/vados-dev/amneziawg-tools-vds
