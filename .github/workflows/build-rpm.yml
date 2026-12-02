@@ -39,8 +39,13 @@ jobs:
         env:
           VERSION_OVERRIDE: ${{ github.event.inputs.version }}
 
-      - name: Patch spec version
-        run: sed -i "s/^Version:.*/Version: ${{ steps.ver.outputs.version }}/" amneziawg-tools-vds.spec
+      - name: Update version in spec
+        env:
+           NEW_VERSION: ${{ steps.ver.outputs.version }}
+        run: |
+          echo "version = '${{ steps.ver.outputs.version }}'"
+          sed -i "s|^Version:.*|Version: ${{ steps.ver.outputs.version }}|" amneziawg-tools-vds.spec
+          cat amneziawg-tools-vds.spec | head -n 5
 
       - name: Make source tarball
         run: |
