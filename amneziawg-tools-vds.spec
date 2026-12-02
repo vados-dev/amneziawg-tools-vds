@@ -1,5 +1,5 @@
 Name:           amneziawg-tools-vds
-Version:        1.0.0
+Version:        3.1.20260812
 Release:        1%{?dist}
 Summary:        AmneziaWG userspace tools (awg31, awg31-quick)
 License:        GPLv2
@@ -9,7 +9,10 @@ Source0:        %{name}-%{version}.tar.gz
 BuildRequires:  make
 BuildRequires:  gcc
 BuildRequires:  systemd
+BuildRequires:  systemd-rpm-macros
 
+# coexistence с дистрибутивным AmneziaWG/WireGuard:
+# ставим всё в /usr/local (меняются _bindir, _datadir и т.д. каскадно)
 %global _prefix /usr/local
 
 %description
@@ -25,8 +28,11 @@ to coexist with distribution AmneziaWG/WireGuard packages.
 %make_build RUNSTATEDIR=%{_rundir} -C src
 
 %install
-%make_install BINDIR=%{_bindir} MANDIR=%{_mandir} RUNSTATEDIR=%{_rundir} \
-WITH_BASHCOMPLETION=yes WITH_WGQUICK=yes WITH_SYSTEMDUNITS=yes -C src
+# PREFIX обязателен: Makefile от него считает BASHCOMPDIR и остальные пути,
+# иначе completion уедет в /usr/share при _prefix=/usr/local
+%make_install PREFIX=%{_prefix} BINDIR=%{_bindir} MANDIR=%{_mandir} \
+    RUNSTATEDIR=%{_rundir} \
+    WITH_BASHCOMPLETION=yes WITH_WGQUICK=yes WITH_SYSTEMDUNITS=yes -C src
 
 # --- переименование в awg31* ---
 mv %{buildroot}%{_bindir}/awg          %{buildroot}%{_bindir}/awg31
@@ -42,14 +48,28 @@ sed -E -i 's/\bawg(-quick)?\b/awg31\1/g' \
     %{buildroot}%{_mandir}/man8/awg31-quick.8
 
 # completions в /etc/bash_completion.d: оттуда они подхватываются всегда
+# с fallback: в зависимости от Makefile файл может лечь в _datadir или /usr/share
 mkdir -p %{buildroot}%{_sysconfdir}/bash_completion.d
-mv %{buildroot}%{_datadir}/bash-completion/completions/awg \
-   %{buildroot}%{_sysconfdir}/bash_completion.d/awg31
-mv %{buildroot}%{_datadir}/bash-completion/completions/awg-quick \
-   %{buildroot}%{_sysconfdir}/bash_completion.d/awg31-quick
-sed -E -i 's/\bawg(-quick)?\b/awg31\1/g' \
-    %{buildroot}%{_sysconfdir}/bash_completion.d/awg31 \
-    %{buildroot}%{_sysconfdir}/bash_completion.d/awg31-quick
+COMP_AWG=""
+COMP_QUICK=""
+for d in "%{_datadir}" "/usr/share"; do
+    if [ -f "%{buildroot}$d/bash-completion/completions/awg" ]; then
+        COMP_AWG="%{buildroot}$d/bash-completion/completions/awg"
+    fi
+    if [ -f "%{buildroot}$d/bash-completion/completions/awg-quick" ]; then
+        COMP_QUICK="%{buildroot}$d/bash-completion/completions/awg-quick"
+    fi
+done
+if [ -n "$COMP_AWG" ]; then
+    mv "$COMP_AWG" %{buildroot}%{_sysconfdir}/bash_completion.d/awg31
+    sed -E -i 's/\bawg(-quick)?\b/awg31\1/g' \
+        %{buildroot}%{_sysconfdir}/bash_completion.d/awg31
+fi
+if [ -n "$COMP_QUICK" ]; then
+    mv "$COMP_QUICK" %{buildroot}%{_sysconfdir}/bash_completion.d/awg31-quick
+    sed -E -i 's/\bawg(-quick)?\b/awg31\1/g' \
+        %{buildroot}%{_sysconfdir}/bash_completion.d/awg31-quick
+fi
 
 # systemd-юниты: переименовать и перепрошить пути под /usr/local
 mv %{buildroot}%{_unitdir}/awg-quick@.service %{buildroot}%{_unitdir}/awg31-quick@.service
@@ -76,4 +96,4 @@ mkdir -p %{buildroot}%{_sysconfdir}/amnezia/amneziawg
 
 %changelog
 * Thu Dec 03 2026 local build <local@localhost> - 3.1.20260812-1
-- Initial RPM packaging of awg31-tools (based on upstream spec)
+- Initial RPM packaging of amneziawg-tools-vds (awg31, awg31-quick)
