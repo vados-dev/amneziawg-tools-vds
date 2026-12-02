@@ -1,0 +1,85 @@
+name: Build RPM and Release
+
+on:
+  push:
+    tags: ['v*']
+  workflow_dispatch:
+    inputs:
+      version:
+        description: 'Version override (e.g. 3.1.20260812), optional'
+        required: false
+
+permissions:
+  contents: write
+
+jobs:
+  build-rpm:
+    name: Build RPM (CentOS 10)
+    runs-on: ubuntu-latest
+    container:
+      image: ghcr.io/vados-dev/build-images/amneziawg-kernel-centos10:latest
+    steps:
+      - name: Install toolchain
+        run: |
+          dnf -y install git rpm-build gcc make libmnl-devel || \
+          dnf -y install git rpm-build gcc make libmnl-devel --enablerepo=crb
+
+      - name: Checkout
+        uses: actions/checkout@v6
+
+      - name: Determine version
+        id: ver
+        run: |
+          if [ -n "$VERSION_OVERRIDE" ]; then
+            VERSION="$VERSION_OVERRIDE"
+          else
+            VERSION="${GITHUB_REF_NAME#v}"
+          fi
+          echo "version=$VERSION" >> "$GITHUB_OUTPUT"
+        env:
+          VERSION_OVERRIDE: ${{ github.event.inputs.version }}
+
+      - name: Patch spec version
+        run: sed -i "s/^Version:.*/Version: ${{ steps.ver.outputs.version }}/" amneziawg-tools-vds.spec
+
+      - name: Make source tarball
+        run: |
+          git config --global --add safe.directory "$GITHUB_WORKSPACE"
+          mkdir -p ~/rpmbuild/SOURCES ~/rpmbuild/SPECS
+          git archive --prefix="amneziawg-tools-vds-${{ steps.ver.outputs.version }}/" HEAD \
+            | gzip > ~/rpmbuild/SOURCES/amneziawg-tools-vds-${{ steps.ver.outputs.version }}.tar.gz
+          cp amneziawg-tools-vds.spec ~/rpmbuild/SPECS/
+
+      - name: rpmbuild
+        run: rpmbuild -ba ~/rpmbuild/SPECS/amneziawg-tools-vds.spec
+
+      - name: Collect artifacts
+        run: |
+          mkdir out
+          cp ~/rpmbuild/RPMS/x86_64/*.rpm out/
+          cp ~/rpmbuild/SRPMS/*.rpm out/
+          cp ~/rpmbuild/SOURCES/*.tar.gz out/
+          ls -la out/
+
+      - name: Upload artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: amneziawg-tools-vds-centos10
+          path: out/
+
+  release:
+    name: Upload to GitHub Release
+    needs: build-rpm
+    if: startsWith(github.ref, 'refs/tags/')
+    runs-on: ubuntu-latest
+    steps:
+      - name: Download artifacts
+        uses: actions/download-artifact@v6
+        with:
+          name: amneziawg-tools-vds-centos10
+          path: out
+
+      - name: Attach files to Release
+        uses: softprops/action-gh-release@v3
+        with:
+          files: out/*
