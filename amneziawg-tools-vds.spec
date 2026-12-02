@@ -15,6 +15,9 @@ BuildRequires:  systemd-rpm-macros
 # ставим всё в /usr/local (меняются _bindir, _datadir и т.д. каскадно)
 %global _prefix /usr/local
 
+# ОТКЛЮЧЕНИЕ DEBUGSOURCE/DEBUGINFO
+%global debug_package %{nil}
+
 %description
 Userspace tools for AmneziaWG VPN: awg31 (wireguard-like CLI) and
 awg31-quick (script to bring up tunnels). Installed under /usr/local
