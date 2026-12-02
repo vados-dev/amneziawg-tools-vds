@@ -1,6 +1,9 @@
 name: Windows
 
-on: [push]
+on:
+#  push:
+#    tags: ['v*']
+  workflow_dispatch:
 
 jobs:
   Build-for-Windows:
