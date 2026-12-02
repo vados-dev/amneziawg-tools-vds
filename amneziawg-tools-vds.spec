@@ -6,41 +6,6 @@ License:        GPLv2
 URL:            https://github.com/vados-dev/amneziawg-tools-vds
 Source0:        %{name}-%{version}.tar.gz
 
-BuildRequires:  gcc make libmnl-devel
-
-%description
-Userspace tools for AmneziaWG VPN: awg31 (wireguard-like CLI) and
-awg31-quick (script to bring up tunnels).
-
-%prep
-%autosetup -n %{name}-%{version}
-
-%build
-make -C src
-
-%install
-install -D -m 0755 src/wg                    %{buildroot}%{_bindir}/awg31
-install -D -m 0755 src/wg-quick/linux.bash   %{buildroot}%{_bindir}/awg31-quick
-install -D -m 0644 man/wg.8                  %{buildroot}%{_mandir}/man8/awg31.8
-install -D -m 0644 man/wg-quick.8            %{buildroot}%{_mandir}/man8/awg31-quick.8
-
-%files
-%{_bindir}/awg31
-%{_bindir}/awg31-quick
-%{_mandir}/man8/awg31.8*
-%{_mandir}/man8/awg31-quick.8*
-
-%changelog
-* Thu Dec 03 2026 local build <local@localhost> - 3.1.20260812
-- Initial RPM packaging of awg31-tools
-Name:           amneziawg-tools-vds
-Version:        3.1.20260812
-Release:        1%{?dist}
-Summary:        AmneziaWG userspace tools (awg31, awg31-quick)
-License:        GPLv2
-URL:            https://github.com/vados-dev/amneziawg-tools-vds
-Source0:        %{name}-%{version}.tar.gz
-
 BuildRequires:  make
 BuildRequires:  gcc
 BuildRequires:  systemd
