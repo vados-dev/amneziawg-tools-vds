@@ -55,8 +55,10 @@ jobs:
             | gzip > ~/rpmbuild/SOURCES/amneziawg-tools-vds-${{ steps.ver.outputs.version }}.tar.gz
           cp amneziawg-tools-vds.spec ~/rpmbuild/SPECS/
 
-      - name: rpmbuild
-        run: rpmbuild -ba ~/rpmbuild/SPECS/amneziawg-tools-vds.spec
+      - name: Build RPM
+        run: |
+          echo '%global debug_package %{nil}' >> ~/.rpmmacros
+          rpmbuild -ba ~/rpmbuild/SPECS/amneziawg-tools-vds.spec
 
       - name: Collect artifacts
         run: |
