@@ -44,6 +44,18 @@ mv %{buildroot}%{_bindir}/awg-quick    %{buildroot}%{_bindir}/awg31-quick
 mv %{buildroot}%{_mandir}/man8/awg.8       %{buildroot}%{_mandir}/man8/awg31.8
 mv %{buildroot}%{_mandir}/man8/awg-quick.8 %{buildroot}%{_mandir}/man8/awg31-quick.8
 
+cat > %{buildroot}%{_bindir}/awg <<'EOF'
+#!/bin/sh
+exec /usr/local/bin/awg31 "$@"
+EOF
+chmod 0755 %{buildroot}%{_bindir}/awg
+
+cat > %{buildroot}%{_bindir}/awg-quick <<'EOF'
+#!/bin/sh
+exec /usr/local/bin/awg31-quick "$@"
+EOF
+chmod 0755 %{buildroot}%{_bindir}/awg-quick
+
 # критично: awg-quick дергает 'awg' по имени — прошиваем внутренности,
 # иначе awg31-quick упадёт с "command not found"
 sed -E -i 's/\bawg(-quick)?\b/awg31\1/g' \
@@ -90,6 +102,8 @@ mkdir -p %{buildroot}%{_sysconfdir}/amnezia/amneziawg
 %license COPYING
 %{_bindir}/awg31
 %{_bindir}/awg31-quick
+%{_bindir}/awg
+%{_bindir}/awg-quick
 %dir %{_sysconfdir}/amnezia/amneziawg
 %{_sysconfdir}/bash_completion.d/awg31
 %{_sysconfdir}/bash_completion.d/awg31-quick
