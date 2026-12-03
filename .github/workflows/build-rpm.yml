@@ -60,6 +60,16 @@ jobs:
           echo '%global debug_package %{nil}' >> ~/.rpmmacros
           rpmbuild -ba --define 'debug_package %{nil}' ~/rpmbuild/SPECS/amneziawg-tools-vds.spec
 
+
+      - name: Debug build results
+        run: |
+          echo "--- rpm files ---"
+          ls -lh ~/rpmbuild/RPMS/x86_64/ ~/rpmbuild/SRPMS/
+          echo "--- debug lines in build log ---"
+          grep -i debug ~/rpmbuild/SPECS/*.spec || true
+          echo "--- macros ---"
+          cat ~/.rpmmacros
+
       - name: Collect artifacts
         run: |
           mkdir out
