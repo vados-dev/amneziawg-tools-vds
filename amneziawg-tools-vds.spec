@@ -17,6 +17,7 @@ BuildRequires:  systemd-rpm-macros
 
 # ОТКЛЮЧЕНИЕ DEBUGSOURCE/DEBUGINFO
 %global debug_package %{nil}
+%global _debugsource_packages %{nil}
 
 %description
 Userspace tools for AmneziaWG VPN: awg31 (wireguard-like CLI) and
